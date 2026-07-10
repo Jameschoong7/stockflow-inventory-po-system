@@ -1,0 +1,166 @@
+{
+  "info": {
+    "name": "StockFlow",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Product Service",
+      "item": [
+        {
+          "name": "Create Product",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"A4 Paper\",\n  \"category\": \"Stationery\",\n  \"unitPrice\": 12.50,\n  \"reorderLevel\": 20,\n  \"unit\": \"ream\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8081/products",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "products"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get All Products",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "http://localhost:8081/products",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "products"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Product By ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "http://localhost:8081/products/1",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "products",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Product",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"A4 Paper\",\n  \"category\": \"Office Supplies\",\n  \"unitPrice\": 13.00,\n  \"reorderLevel\": 25,\n  \"unit\": \"ream\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8081/products/1",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "products",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Reorder Level",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "http://localhost:8081/products/1/reorder-level",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "products",
+                "1",
+                "reorder-level"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete Product",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "http://localhost:8081/products/1",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "products",
+                "1"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Service Health Checks",
+      "item": [
+        {
+          "name": "Inventory Health",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:8082/health"
+          }
+        },
+        {
+          "name": "Supplier Health",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:8083/health"
+          }
+        },
+        {
+          "name": "Purchase Order Health",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:8084/health"
+          }
+        }
+      ]
+    }
+  ]
+}
