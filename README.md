@@ -1,124 +1,120 @@
 # StockFlow Inventory and Purchase Order Management System
 
-StockFlow is a university Software Engineering microservices project for inventory and purchase order management.
+## Project Scope
+
+StockFlow manages:
+
+- product records
+- stock quantity and stock movement
+- supplier records
+- purchase orders
+- received goods
+
+The system does not include delivery tracking, payment, invoice processing, courier tracking, or login.
 
 ## Services
 
-| Service | Owner | Port | Responsibility |
+| Service | Owner | Port | Main Responsibility |
 | --- | --- | --- | --- |
-| Product Service | Choong Jun Cheng | 8081 | Product records, categories, prices, reorder levels, units |
-| Inventory Service | Boo Wei Jie | 8082 | Stock quantity, stock movement, low-stock detection |
-| Supplier Service | Chee Mun Khei | 8083 | Suppliers and supplier-product relationships |
-| Purchase Order Service | Heng Wei Kee | 8084 | Purchase orders, status updates, received goods |
+| Product Service | Choong Jun Cheng | 8081 | Manage product details |
+| Inventory Service | Boo Wei Jie | 8082 | Manage stock quantity and stock movement |
+| Supplier Service | Chee Mun Khei | 8083 | Manage suppliers and supplier-product relationships |
+| Purchase Order Service | Heng Wei Kee | 8084 | Manage purchase orders and received goods |
 
-Kafka is planned on port `9092`.
+Kafka is planned to run on port `9092`.
 
-## Current Implementation Status
+## Technologies
 
-- Product Service: implemented with Spring Web, Spring Data JPA, and file-based H2.
-- Inventory Service: skeleton only with `/health`.
-- Supplier Service: skeleton only with `/health`.
-- Purchase Order Service: skeleton only with `/health`.
+- Java JDK 21 or above
+- Spring Boot
+- Spring Web
+- Spring Data JPA
+- H2 Database
+- Apache Kafka
+- Maven
 
 ## Repository Structure
 
 ```text
-stockflow-inventory-po-system/
-  product-service/
-  inventory-service/
-  supplier-service/
-  purchase-order-service/
-  docs/
-    api-contract.md
-    architecture-notes.md
-    demo-flow.md
-  postman/
-    StockFlow.postman_collection.json
-  README.md
-  .gitignore
+product-service/
+inventory-service/
+supplier-service/
+purchase-order-service/
+docs/
+postman/
+README.md
+.gitignore
 ```
 
-Each service is a separate Spring Boot Maven project. The services do not share one database.
+Each service is a separate Spring Boot project and owns its own database.
 
-## Product Service API
+## Current Status
 
-Run from the Product Service folder:
+- Product Service: CRUD implemented
+- Inventory Service: skeleton only
+- Supplier Service: skeleton only
+- Purchase Order Service: skeleton only
+
+## Product Service Endpoints
+
+Base URL:
+
+```text
+http://localhost:8081
+```
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| POST | `/products` | Create product |
+| GET | `/products` | Get all products |
+| GET | `/products/{id}` | Get product by ID |
+| PUT | `/products/{id}` | Update product |
+| DELETE | `/products/{id}` | Delete product |
+| GET | `/products/{id}/reorder-level` | Get product reorder level |
+
+Example request body:
+
+```json
+{
+  "name": "A4 Paper",
+  "category": "Stationery",
+  "unitPrice": 12.50,
+  "reorderLevel": 20,
+  "unit": "ream"
+}
+```
+
+## Run Product Service
 
 ```bash
 cd product-service
 mvn spring-boot:run
 ```
 
-Create a product:
+Test with curl:
 
 ```bash
 curl -X POST http://localhost:8081/products \
   -H "Content-Type: application/json" \
-  -d '{
-    "name": "A4 Paper",
-    "category": "Stationery",
-    "unitPrice": 12.50,
-    "reorderLevel": 20,
-    "unit": "ream"
-  }'
-```
+  -d '{"name":"A4 Paper","category":"Stationery","unitPrice":12.50,"reorderLevel":20,"unit":"ream"}'
 
-Get all products:
-
-```bash
 curl http://localhost:8081/products
-```
 
-Get one product:
-
-```bash
-curl http://localhost:8081/products/1
-```
-
-Update one product:
-
-```bash
-curl -X PUT http://localhost:8081/products/1 \
-  -H "Content-Type: application/json" \
-  -d '{
-    "name": "A4 Paper",
-    "category": "Office Supplies",
-    "unitPrice": 13.00,
-    "reorderLevel": 25,
-    "unit": "ream"
-  }'
-```
-
-Get reorder level:
-
-```bash
 curl http://localhost:8081/products/1/reorder-level
-```
-
-Delete a product:
-
-```bash
-curl -X DELETE http://localhost:8081/products/1
 ```
 
 ## H2 Database
 
-Product Service uses a file-based H2 database at:
-
-```text
-product-service/data/product-db
-```
-
-The H2 console is available while the app is running:
-
-```text
-http://localhost:8081/h2-console
-```
-
-Use this JDBC URL:
+Product Service uses file-based H2:
 
 ```text
 jdbc:h2:file:./data/product-db
+```
+
+H2 console:
+
+```text
+http://localhost:8081/h2-console
 ```
 
 Username:
@@ -129,9 +125,9 @@ sa
 
 Password is blank.
 
-## Skeleton Service Health Checks
+## Other Service Health Checks
 
-When each service is running, test the skeleton endpoints:
+Run each service in its own terminal, then test:
 
 ```bash
 curl http://localhost:8082/health
@@ -139,59 +135,9 @@ curl http://localhost:8083/health
 curl http://localhost:8084/health
 ```
 
-These services are intentionally not fully implemented yet because they belong to other group members.
-
 ## Documentation
 
-- API contract: `docs/api-contract.md`
-- Architecture notes: `docs/architecture-notes.md`
-- Kafka demo flow: `docs/demo-flow.md`
-- Postman collection: `postman/StockFlow.postman_collection.json`
-
-## Git Workflow
-
-Initial commit:
-
-```bash
-git add .
-git commit -m "Initial StockFlow microservices skeleton"
-```
-
-Push to a private GitHub repo:
-
-```bash
-git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/stockflow-inventory-po-system.git
-git push -u origin main
-```
-
-Suggested branches:
-
-```bash
-git checkout -b feature/product-service
-git checkout -b feature/inventory-service
-git checkout -b feature/supplier-service
-git checkout -b feature/purchase-order-service
-```
-
-Suggested commit messages:
-
-```text
-Add Product Service CRUD endpoints
-Add Inventory Service skeleton
-Add Supplier Service skeleton
-Add Purchase Order Service skeleton
-Document StockFlow API contract
-Document Kafka demo flow
-```
-
-Groupmate workflow:
-
-1. Each member creates a branch for their service.
-2. Each member changes only their service folder unless the team agrees.
-3. Each member tests their service locally before opening a pull request.
-4. The team reviews changes before merging into `main`.
-
-## Important Scope Boundary
-
-Do not add delivery tracking, courier tracking, payment, invoice processing, or login unless the assignment scope changes.
+- `docs/api-contract.md`
+- `docs/architecture-notes.md`
+- `docs/demo-flow.md`
+- `postman/StockFlow.postman_collection.json`

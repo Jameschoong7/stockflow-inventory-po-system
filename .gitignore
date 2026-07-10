@@ -10,6 +10,9 @@ target/
 # Logs
 *.log
 
+# Local installer packages
+*.deb
+
 # H2 local database files
 *.db
 *.mv.db
