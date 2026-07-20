@@ -8,7 +8,6 @@ public class HealthController {
 
     @GetMapping("/health")
     public String health() {
-        // TODO: Add purchase order endpoints and Kafka event handlers.
         return "Purchase Order Service is running";
     }
 }

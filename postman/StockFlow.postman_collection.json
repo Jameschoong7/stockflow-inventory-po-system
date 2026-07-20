@@ -305,6 +305,66 @@
       ]
     },
     {
+      "name": "Purchase Order Service",
+      "item": [
+        {
+          "name": "Create Purchase Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"supplierId\": 1,\n  \"items\": [\n    {\n      \"productId\": 1,\n      \"quantity\": 10\n    }\n  ]\n}"
+            },
+            "url": "http://localhost:8084/purchase-orders"
+          }
+        },
+        {
+          "name": "Get All Purchase Orders",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:8084/purchase-orders"
+          }
+        },
+        {
+          "name": "Get Purchase Order By ID",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:8084/purchase-orders/1"
+          }
+        },
+        {
+          "name": "Mark Purchase Order As Ordered",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ORDERED\"\n}"
+            },
+            "url": "http://localhost:8084/purchase-orders/1/status"
+          }
+        },
+        {
+          "name": "Receive Purchase Order",
+          "request": {
+            "method": "POST",
+            "url": "http://localhost:8084/purchase-orders/1/receive"
+          }
+        }
+      ]
+    },
+    {
       "name": "Service Health Checks",
       "item": [
         {
