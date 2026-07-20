@@ -52,7 +52,7 @@ Each service is a separate Spring Boot project and owns its own database.
 
 - Product Service: CRUD implemented
 - Inventory Service: stock records, movements, low-stock detection, and Product REST lookup implemented
-- Supplier Service: skeleton only
+- Supplier Service: CRUD, contact value object, and supplier-product relationships implemented
 - Purchase Order Service: skeleton only
 
 ## Product Service Endpoints
@@ -128,13 +128,37 @@ curl http://localhost:8082/inventory/1/movements
 
 The second response reports `"lowStock":true` when the Product Service reorder level is 20. Kafka event publishing is not implemented yet.
 
+## Supplier Service
+
+Supplier Service runs on `http://localhost:8083`. Product Service must be running when linking a product.
+
+```bash
+cd supplier-service
+mvn spring-boot:run
+```
+
+Create a supplier and link product `1`:
+
+```bash
+curl -X POST http://localhost:8083/suppliers \
+  -H "Content-Type: application/json" \
+  -d '{"name":"PaperCo","contactPerson":"Amy Tan","email":"sales@paperco.test","phone":"012-3456789","address":"Kuala Lumpur"}'
+
+curl -X POST http://localhost:8083/suppliers/1/products \
+  -H "Content-Type: application/json" \
+  -d '{"productId":1}'
+
+curl http://localhost:8083/suppliers/by-product/1
+```
+
 ## H2 Database
 
-Product and Inventory services use separate file-based H2 databases:
+Product, Inventory, and Supplier services use separate file-based H2 databases:
 
 ```text
 jdbc:h2:file:./data/product-db
 jdbc:h2:file:./data/inventory-db
+jdbc:h2:file:./data/supplier-db
 ```
 
 H2 consoles:
@@ -142,6 +166,7 @@ H2 consoles:
 ```text
 http://localhost:8081/h2-console
 http://localhost:8082/h2-console
+http://localhost:8083/h2-console
 ```
 
 Username:
@@ -152,7 +177,7 @@ sa
 
 Password is blank.
 
-## Other Service Health Checks
+## Service Health Checks
 
 Run each service in its own terminal, then test:
 
