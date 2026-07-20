@@ -214,6 +214,97 @@
       ]
     },
     {
+      "name": "Supplier Service",
+      "item": [
+        {
+          "name": "Create Supplier",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"PaperCo\",\n  \"contactPerson\": \"Amy Tan\",\n  \"email\": \"sales@paperco.test\",\n  \"phone\": \"012-3456789\",\n  \"address\": \"Kuala Lumpur\"\n}"
+            },
+            "url": "http://localhost:8083/suppliers"
+          }
+        },
+        {
+          "name": "Get All Suppliers",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:8083/suppliers"
+          }
+        },
+        {
+          "name": "Get Supplier By ID",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:8083/suppliers/1"
+          }
+        },
+        {
+          "name": "Update Supplier",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"PaperCo Supplies\",\n  \"contactPerson\": \"Amy Tan\",\n  \"email\": \"sales@paperco.test\",\n  \"phone\": \"012-3456789\",\n  \"address\": \"Selangor\"\n}"
+            },
+            "url": "http://localhost:8083/suppliers/1"
+          }
+        },
+        {
+          "name": "Link Product To Supplier",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": 1\n}"
+            },
+            "url": "http://localhost:8083/suppliers/1/products"
+          }
+        },
+        {
+          "name": "Get Suppliers By Product",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:8083/suppliers/by-product/1"
+          }
+        },
+        {
+          "name": "Unlink Product From Supplier",
+          "request": {
+            "method": "DELETE",
+            "url": "http://localhost:8083/suppliers/1/products/1"
+          }
+        },
+        {
+          "name": "Delete Supplier",
+          "request": {
+            "method": "DELETE",
+            "url": "http://localhost:8083/suppliers/1"
+          }
+        }
+      ]
+    },
+    {
       "name": "Service Health Checks",
       "item": [
         {

@@ -22,4 +22,5 @@ target/
 .DS_Store
 Thumbs.db
 
+# Local lecturer lab materials
 docs/
