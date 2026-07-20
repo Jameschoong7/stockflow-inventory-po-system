@@ -53,7 +53,7 @@ Each service is a separate Spring Boot project and owns its own database.
 - Product Service: CRUD implemented
 - Inventory Service: stock records, movements, low-stock detection, and Product REST lookup implemented
 - Supplier Service: CRUD, contact value object, and supplier-product relationships implemented
-- Purchase Order Service: skeleton only
+- Purchase Order Service: order creation, status changes, goods receipt, and Product/Supplier REST lookups implemented
 
 ## Product Service Endpoints
 
@@ -151,14 +151,40 @@ curl -X POST http://localhost:8083/suppliers/1/products \
 curl http://localhost:8083/suppliers/by-product/1
 ```
 
+## Purchase Order Service
+
+Purchase Order Service runs on `http://localhost:8084`. Product and Supplier services must be running when an order is created.
+
+```bash
+cd purchase-order-service
+mvn spring-boot:run
+```
+
+Create, order, and receive a purchase order:
+
+```bash
+curl -X POST http://localhost:8084/purchase-orders \
+  -H "Content-Type: application/json" \
+  -d '{"supplierId":1,"items":[{"productId":1,"quantity":10}]}'
+
+curl -X PUT http://localhost:8084/purchase-orders/1/status \
+  -H "Content-Type: application/json" \
+  -d '{"status":"ORDERED"}'
+
+curl -X POST http://localhost:8084/purchase-orders/1/receive
+```
+
+The order stores a unit-price snapshot. Receiving currently records full receipt; Kafka will later notify Inventory Service to increase stock.
+
 ## H2 Database
 
-Product, Inventory, and Supplier services use separate file-based H2 databases:
+All four services use separate file-based H2 databases:
 
 ```text
 jdbc:h2:file:./data/product-db
 jdbc:h2:file:./data/inventory-db
 jdbc:h2:file:./data/supplier-db
+jdbc:h2:file:./data/purchase-order-db
 ```
 
 H2 consoles:
@@ -167,6 +193,7 @@ H2 consoles:
 http://localhost:8081/h2-console
 http://localhost:8082/h2-console
 http://localhost:8083/h2-console
+http://localhost:8084/h2-console
 ```
 
 Username:

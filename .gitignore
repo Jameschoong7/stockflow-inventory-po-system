@@ -23,4 +23,5 @@ target/
 Thumbs.db
 
 # Local lecturer lab materials
-docs/
+docs/Lab03_EDA/
+docs/Lab04_Introduction to EDA.pdf
