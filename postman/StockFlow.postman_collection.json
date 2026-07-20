@@ -137,6 +137,83 @@
       ]
     },
     {
+      "name": "Inventory Service",
+      "item": [
+        {
+          "name": "Create Inventory",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": 1,\n  \"quantity\": 50\n}"
+            },
+            "url": "http://localhost:8082/inventory"
+          }
+        },
+        {
+          "name": "Get All Inventory",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:8082/inventory"
+          }
+        },
+        {
+          "name": "Get Inventory By ID",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:8082/inventory/1"
+          }
+        },
+        {
+          "name": "Set Inventory Quantity",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 50,\n  \"reason\": \"Stock count correction\"\n}"
+            },
+            "url": "http://localhost:8082/inventory/1/quantity"
+          }
+        },
+        {
+          "name": "Record Stock Out Movement",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"OUT\",\n  \"quantity\": 35,\n  \"reason\": \"Department usage\"\n}"
+            },
+            "url": "http://localhost:8082/inventory/1/movements"
+          }
+        },
+        {
+          "name": "Get Stock Movements",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:8082/inventory/1/movements"
+          }
+        }
+      ]
+    },
+    {
       "name": "Service Health Checks",
       "item": [
         {

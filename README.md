@@ -51,7 +51,7 @@ Each service is a separate Spring Boot project and owns its own database.
 ## Current Status
 
 - Product Service: CRUD implemented
-- Inventory Service: skeleton only
+- Inventory Service: stock records, movements, low-stock detection, and Product REST lookup implemented
 - Supplier Service: skeleton only
 - Purchase Order Service: skeleton only
 
@@ -103,18 +103,45 @@ curl http://localhost:8081/products
 curl http://localhost:8081/products/1/reorder-level
 ```
 
+## Inventory Service
+
+Inventory Service runs on `http://localhost:8082`. Product Service must also be running because Inventory uses its reorder-level endpoint.
+
+```bash
+cd inventory-service
+mvn spring-boot:run
+```
+
+Create stock and reduce it from 50 to 15:
+
+```bash
+curl -X POST http://localhost:8082/inventory \
+  -H "Content-Type: application/json" \
+  -d '{"productId":1,"quantity":50}'
+
+curl -X POST http://localhost:8082/inventory/1/movements \
+  -H "Content-Type: application/json" \
+  -d '{"type":"OUT","quantity":35,"reason":"Department usage"}'
+
+curl http://localhost:8082/inventory/1/movements
+```
+
+The second response reports `"lowStock":true` when the Product Service reorder level is 20. Kafka event publishing is not implemented yet.
+
 ## H2 Database
 
-Product Service uses file-based H2:
+Product and Inventory services use separate file-based H2 databases:
 
 ```text
 jdbc:h2:file:./data/product-db
+jdbc:h2:file:./data/inventory-db
 ```
 
-H2 console:
+H2 consoles:
 
 ```text
 http://localhost:8081/h2-console
+http://localhost:8082/h2-console
 ```
 
 Username:
