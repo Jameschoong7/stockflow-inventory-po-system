@@ -15,6 +15,12 @@ import com.stockflow.purchase_order_service.dto.PurchaseOrderResponse;
 import com.stockflow.purchase_order_service.dto.UpdatePurchaseOrderStatusRequest;
 import com.stockflow.purchase_order_service.entity.PurchaseOrder;
 import com.stockflow.purchase_order_service.entity.PurchaseOrderItem;
+import com.stockflow.purchase_order_service.messaging.event.PurchaseOrderCreatedEvent;
+import com.stockflow.purchase_order_service.messaging.event.PurchaseOrderCreatedItem;
+import com.stockflow.purchase_order_service.messaging.event.PurchaseOrderReceivedEvent;
+import com.stockflow.purchase_order_service.messaging.event.ReceivedOrderItem;
+import com.stockflow.purchase_order_service.messaging.event.StockLowEvent;
+import com.stockflow.purchase_order_service.messaging.producer.PurchaseOrderEventProducer;
 import com.stockflow.purchase_order_service.repository.PurchaseOrderRepository;
 
 @Service
@@ -23,14 +29,17 @@ public class PurchaseOrderService {
     private final PurchaseOrderRepository purchaseOrderRepository;
     private final ProductServiceClient productServiceClient;
     private final SupplierServiceClient supplierServiceClient;
+    private final PurchaseOrderEventProducer eventProducer;
 
     public PurchaseOrderService(
             PurchaseOrderRepository purchaseOrderRepository,
             ProductServiceClient productServiceClient,
-            SupplierServiceClient supplierServiceClient) {
+            SupplierServiceClient supplierServiceClient,
+            PurchaseOrderEventProducer eventProducer) {
         this.purchaseOrderRepository = purchaseOrderRepository;
         this.productServiceClient = productServiceClient;
         this.supplierServiceClient = supplierServiceClient;
+        this.eventProducer = eventProducer;
     }
 
     @Transactional
@@ -49,7 +58,27 @@ public class PurchaseOrderService {
         }
         purchaseOrder.confirmItems();
 
-        return toResponse(purchaseOrderRepository.save(purchaseOrder));
+        PurchaseOrder savedOrder = purchaseOrderRepository.save(purchaseOrder);
+        publishCreated(savedOrder);
+        return toResponse(savedOrder);
+    }
+
+    @Transactional
+    public PurchaseOrderResponse createFromStockLow(StockLowEvent event) {
+        if (event.getProductId() == null || event.getSuggestedOrderQuantity() <= 0) {
+            throw new PurchaseOrderValidationException("Stock-low event is incomplete");
+        }
+
+        Long supplierId = supplierServiceClient.findFirstSupplierIdForProduct(event.getProductId());
+
+        CreatePurchaseOrderItemRequest item = new CreatePurchaseOrderItemRequest();
+        item.setProductId(event.getProductId());
+        item.setQuantity(event.getSuggestedOrderQuantity());
+
+        CreatePurchaseOrderRequest request = new CreatePurchaseOrderRequest();
+        request.setSupplierId(supplierId);
+        request.setItems(List.of(item));
+        return createPurchaseOrder(request);
     }
 
     @Transactional(readOnly = true)
@@ -78,7 +107,9 @@ public class PurchaseOrderService {
     public PurchaseOrderResponse receivePurchaseOrder(Long id) {
         PurchaseOrder purchaseOrder = findPurchaseOrderOrThrow(id);
         purchaseOrder.receive();
-        return toResponse(purchaseOrderRepository.save(purchaseOrder));
+        PurchaseOrder savedOrder = purchaseOrderRepository.save(purchaseOrder);
+        publishReceived(savedOrder);
+        return toResponse(savedOrder);
     }
 
     private void validateCreateRequest(CreatePurchaseOrderRequest request) {
@@ -128,5 +159,23 @@ public class PurchaseOrderService {
                 item.getQuantity(),
                 item.getUnitPrice(),
                 item.calculateLineTotal());
+    }
+
+    private void publishCreated(PurchaseOrder purchaseOrder) {
+        List<PurchaseOrderCreatedItem> items = purchaseOrder.getItems().stream()
+                .map(item -> new PurchaseOrderCreatedItem(item.getProductId(), item.getQuantity()))
+                .toList();
+        eventProducer.publishCreated(new PurchaseOrderCreatedEvent(
+                purchaseOrder.getId(),
+                purchaseOrder.getSupplierId(),
+                purchaseOrder.getStatus().name(),
+                items));
+    }
+
+    private void publishReceived(PurchaseOrder purchaseOrder) {
+        List<ReceivedOrderItem> items = purchaseOrder.getItems().stream()
+                .map(item -> new ReceivedOrderItem(item.getProductId(), item.getQuantity()))
+                .toList();
+        eventProducer.publishReceived(new PurchaseOrderReceivedEvent(purchaseOrder.getId(), items));
     }
 }

@@ -21,6 +21,7 @@ import com.stockflow.purchase_order_service.dto.CreatePurchaseOrderItemRequest;
 import com.stockflow.purchase_order_service.dto.CreatePurchaseOrderRequest;
 import com.stockflow.purchase_order_service.dto.PurchaseOrderResponse;
 import com.stockflow.purchase_order_service.entity.PurchaseOrder;
+import com.stockflow.purchase_order_service.messaging.producer.PurchaseOrderEventProducer;
 import com.stockflow.purchase_order_service.repository.PurchaseOrderRepository;
 
 @ExtendWith(MockitoExtension.class)
@@ -35,6 +36,9 @@ class PurchaseOrderServiceTests {
     @Mock
     private SupplierServiceClient supplierServiceClient;
 
+    @Mock
+    private PurchaseOrderEventProducer eventProducer;
+
     private PurchaseOrderService purchaseOrderService;
 
     @BeforeEach
@@ -42,7 +46,8 @@ class PurchaseOrderServiceTests {
         purchaseOrderService = new PurchaseOrderService(
                 purchaseOrderRepository,
                 productServiceClient,
-                supplierServiceClient);
+                supplierServiceClient,
+                eventProducer);
     }
 
     @Test
@@ -61,6 +66,7 @@ class PurchaseOrderServiceTests {
 
         verify(supplierServiceClient).verifySupplierProvidesProducts(1L, List.of(1L));
         verify(productServiceClient).getProduct(1L);
+        verify(eventProducer).publishCreated(any());
         assertEquals(new BigDecimal("125.00"), response.getTotalAmount());
         assertEquals(new BigDecimal("12.50"), response.getItems().get(0).getUnitPrice());
     }
