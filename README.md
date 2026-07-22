@@ -55,6 +55,25 @@ Each service is a separate Spring Boot project and owns its own database.
 - Supplier Service: CRUD, contact value object, and supplier-product relationships implemented
 - Purchase Order Service: order creation, status changes, goods receipt, and Product/Supplier REST lookups implemented
 - Kafka: low-stock ordering and received-stock update flow implemented
+- Simple UI: Product, Inventory, Supplier, and Purchase Order screens implemented
+
+## Run the Simple UI
+
+Start all four services first. For the complete automatic low-stock and goods-received flow, Kafka must also be running.
+
+From the repository root, serve the static UI:
+
+```bash
+python3 -m http.server 3000 --directory stockflow-ui
+```
+
+Open:
+
+```text
+http://localhost:3000
+```
+
+The UI uses plain HTML, CSS, and JavaScript. It calls each service directly through its REST API, so there is no frontend build or npm installation step.
 
 ## Start Kafka
 

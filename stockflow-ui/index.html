@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StockFlow</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">SF</span>
+      <div>
+        <h1>StockFlow</h1>
+        <p>Inventory and purchase orders</p>
+      </div>
+    </div>
+    <div id="service-status" class="service-status" aria-live="polite">Checking services...</div>
+  </header>
+
+  <nav class="tabs" aria-label="StockFlow sections">
+    <button class="tab active" type="button" data-tab="products">Products</button>
+    <button class="tab" type="button" data-tab="inventory">Inventory</button>
+    <button class="tab" type="button" data-tab="suppliers">Suppliers</button>
+    <button class="tab" type="button" data-tab="orders">Purchase Orders</button>
+  </nav>
+
+  <main>
+    <section id="products-panel" class="panel active" aria-labelledby="products-heading">
+      <div class="panel-heading">
+        <div>
+          <h2 id="products-heading">Products</h2>
+          <p id="product-count" class="count">0 records</p>
+        </div>
+        <div class="actions">
+          <button class="button secondary refresh-button" type="button" data-refresh="products">Refresh</button>
+          <button class="button primary" type="button" data-open="product-dialog">Add Product</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Name</th><th>Category</th><th>Price</th><th>Reorder level</th><th>Unit</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="products-body"><tr><td colspan="7" class="empty">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="inventory-panel" class="panel" aria-labelledby="inventory-heading">
+      <div class="panel-heading">
+        <div>
+          <h2 id="inventory-heading">Inventory</h2>
+          <p id="inventory-count" class="count">0 records</p>
+        </div>
+        <div class="actions">
+          <button class="button secondary refresh-button" type="button" data-refresh="inventory">Refresh</button>
+          <button class="button primary" type="button" data-open="inventory-dialog">Add Inventory</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Product</th><th>Quantity</th><th>Reorder level</th><th>Status</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="inventory-body"><tr><td colspan="6" class="empty">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="suppliers-panel" class="panel" aria-labelledby="suppliers-heading">
+      <div class="panel-heading">
+        <div>
+          <h2 id="suppliers-heading">Suppliers</h2>
+          <p id="supplier-count" class="count">0 records</p>
+        </div>
+        <div class="actions">
+          <button class="button secondary refresh-button" type="button" data-refresh="suppliers">Refresh</button>
+          <button class="button primary" type="button" data-open="supplier-dialog">Add Supplier</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Name</th><th>Contact</th><th>Email</th><th>Phone</th><th>Products</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="suppliers-body"><tr><td colspan="7" class="empty">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="orders-panel" class="panel" aria-labelledby="orders-heading">
+      <div class="panel-heading">
+        <div>
+          <h2 id="orders-heading">Purchase Orders</h2>
+          <p id="order-count" class="count">0 records</p>
+        </div>
+        <div class="actions">
+          <button class="button secondary refresh-button" type="button" data-refresh="orders">Refresh</button>
+          <button class="button primary" type="button" data-open="order-dialog">Create Order</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Supplier</th><th>Items</th><th>Total</th><th>Status</th><th>Created</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="orders-body"><tr><td colspan="7" class="empty">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="product-dialog">
+    <form id="product-form" class="dialog-form">
+      <div class="dialog-heading"><h3 id="product-dialog-title">Add Product</h3><button class="close-button" type="button" data-close aria-label="Close">x</button></div>
+      <input id="product-id" type="hidden">
+      <label>Name<input id="product-name" required></label>
+      <label>Category<input id="product-category" required></label>
+      <div class="field-row">
+        <label>Unit price<input id="product-price" type="number" min="0" step="0.01" required></label>
+        <label>Reorder level<input id="product-reorder" type="number" min="0" required></label>
+      </div>
+      <label>Unit<input id="product-unit" placeholder="ream" required></label>
+      <div class="dialog-actions"><button class="button secondary" type="button" data-close>Cancel</button><button class="button primary" type="submit">Save Product</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="inventory-dialog">
+    <form id="inventory-form" class="dialog-form">
+      <div class="dialog-heading"><h3>Add Inventory</h3><button class="close-button" type="button" data-close aria-label="Close">x</button></div>
+      <label>Product<select id="inventory-product" required></select></label>
+      <label>Initial quantity<input id="inventory-quantity" type="number" min="0" required></label>
+      <div class="dialog-actions"><button class="button secondary" type="button" data-close>Cancel</button><button class="button primary" type="submit">Create Inventory</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="movement-dialog">
+    <form id="movement-form" class="dialog-form">
+      <div class="dialog-heading"><h3>Record Stock Movement</h3><button class="close-button" type="button" data-close aria-label="Close">x</button></div>
+      <input id="movement-inventory-id" type="hidden">
+      <label>Movement type<select id="movement-type"><option value="OUT">Stock out</option><option value="IN">Stock in</option></select></label>
+      <label>Quantity<input id="movement-quantity" type="number" min="1" required></label>
+      <label>Reason<input id="movement-reason" required></label>
+      <div class="dialog-actions"><button class="button secondary" type="button" data-close>Cancel</button><button class="button primary" type="submit">Record Movement</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="supplier-dialog">
+    <form id="supplier-form" class="dialog-form">
+      <div class="dialog-heading"><h3 id="supplier-dialog-title">Add Supplier</h3><button class="close-button" type="button" data-close aria-label="Close">x</button></div>
+      <input id="supplier-id" type="hidden">
+      <label>Name<input id="supplier-name" required></label>
+      <label>Contact person<input id="supplier-contact" required></label>
+      <label>Email<input id="supplier-email" type="email" required></label>
+      <label>Phone<input id="supplier-phone" required></label>
+      <label>Address<input id="supplier-address" required></label>
+      <div class="dialog-actions"><button class="button secondary" type="button" data-close>Cancel</button><button class="button primary" type="submit">Save Supplier</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="link-dialog">
+    <form id="link-form" class="dialog-form">
+      <div class="dialog-heading"><h3>Link Product</h3><button class="close-button" type="button" data-close aria-label="Close">x</button></div>
+      <input id="link-supplier-id" type="hidden">
+      <label>Product<select id="link-product" required></select></label>
+      <div class="dialog-actions"><button class="button secondary" type="button" data-close>Cancel</button><button class="button primary" type="submit">Link Product</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="order-dialog">
+    <form id="order-form" class="dialog-form">
+      <div class="dialog-heading"><h3>Create Purchase Order</h3><button class="close-button" type="button" data-close aria-label="Close">x</button></div>
+      <label>Supplier<select id="order-supplier" required></select></label>
+      <label>Product<select id="order-product" required></select></label>
+      <label>Quantity<input id="order-quantity" type="number" min="1" required></label>
+      <div class="dialog-actions"><button class="button secondary" type="button" data-close>Cancel</button><button class="button primary" type="submit">Create Order</button></div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

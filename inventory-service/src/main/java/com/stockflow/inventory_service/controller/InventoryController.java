@@ -3,6 +3,7 @@ package com.stockflow.inventory_service.controller;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -21,6 +22,7 @@ import com.stockflow.inventory_service.service.InventoryService;
 
 @RestController
 @RequestMapping("/inventory")
+@CrossOrigin(origins = {"http://localhost:3000", "http://127.0.0.1:3000"})
 public class InventoryController {
 
     private final InventoryService inventoryService;
