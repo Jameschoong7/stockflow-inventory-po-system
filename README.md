@@ -21,7 +21,7 @@ The system does not include delivery tracking, payment, invoice processing, cour
 | Supplier Service | Chee Mun Khei | 8083 | Manage suppliers and supplier-product relationships |
 | Purchase Order Service | Heng Wei Kee | 8084 | Manage purchase orders and received goods |
 
-Kafka is planned to run on port `9092`.
+Kafka runs on port `9092`. Kafka UI runs on `http://localhost:8085`.
 
 ## Technologies
 
@@ -54,6 +54,28 @@ Each service is a separate Spring Boot project and owns its own database.
 - Inventory Service: stock records, movements, low-stock detection, and Product REST lookup implemented
 - Supplier Service: CRUD, contact value object, and supplier-product relationships implemented
 - Purchase Order Service: order creation, status changes, goods receipt, and Product/Supplier REST lookups implemented
+- Kafka: low-stock ordering and received-stock update flow implemented
+
+## Start Kafka
+
+Install Docker Desktop or Docker Engine with the Compose plugin, then run from the repository root:
+
+```bash
+docker compose up -d
+docker compose ps
+```
+
+Open Kafka UI at:
+
+```text
+http://localhost:8085
+```
+
+The Compose setup follows the lecturer's Lab 03 approach: one Apache Kafka broker in KRaft mode and one Kafka UI container. Stop them with:
+
+```bash
+docker compose down
+```
 
 ## Product Service Endpoints
 
@@ -126,7 +148,7 @@ curl -X POST http://localhost:8082/inventory/1/movements \
 curl http://localhost:8082/inventory/1/movements
 ```
 
-The second response reports `"lowStock":true` when the Product Service reorder level is 20. Kafka event publishing is not implemented yet.
+The second response reports `"lowStock":true` and publishes `StockLowEvent` when stock crosses below reorder level 20. The demo reorder policy requests 50 replacement units.
 
 ## Supplier Service
 
@@ -174,7 +196,41 @@ curl -X PUT http://localhost:8084/purchase-orders/1/status \
 curl -X POST http://localhost:8084/purchase-orders/1/receive
 ```
 
-The order stores a unit-price snapshot. Receiving currently records full receipt; Kafka will later notify Inventory Service to increase stock.
+The order stores a unit-price snapshot. Receiving publishes `PurchaseOrderReceivedEvent`, and Inventory Service consumes it to add the received quantities.
+
+## Kafka Demo Flow
+
+Start Kafka first, then run Product, Supplier, Inventory, and Purchase Order services in four terminals. Product `1`, supplier `1`, and inventory `1` must exist, and supplier `1` must provide product `1`.
+
+Reduce inventory from 50 to 15:
+
+```bash
+curl -X POST http://localhost:8082/inventory/1/movements \
+  -H "Content-Type: application/json" \
+  -d '{"type":"OUT","quantity":35,"reason":"Department usage"}'
+```
+
+Inventory publishes `StockLowEvent`. Purchase Order consumes it and automatically creates a 50-unit order. Find the new order:
+
+```bash
+curl http://localhost:8084/purchase-orders
+```
+
+Use the returned order ID to mark it ordered and received:
+
+```bash
+curl -X PUT http://localhost:8084/purchase-orders/ORDER_ID/status \
+  -H "Content-Type: application/json" \
+  -d '{"status":"ORDERED"}'
+
+curl -X POST http://localhost:8084/purchase-orders/ORDER_ID/receive
+```
+
+Inventory consumes the receipt event. Quantity becomes 65:
+
+```bash
+curl http://localhost:8082/inventory/1
+```
 
 ## H2 Database
 

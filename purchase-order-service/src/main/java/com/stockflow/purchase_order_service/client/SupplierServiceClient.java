@@ -50,4 +50,23 @@ public class SupplierServiceClient {
             throw new DependentServiceUnavailableException("Supplier Service is unavailable", exception);
         }
     }
+
+    public Long findFirstSupplierIdForProduct(Long productId) {
+        try {
+            SupplierLookupResponse[] responses = restClient.get()
+                    .uri("/suppliers/by-product/{productId}", productId)
+                    .retrieve()
+                    .body(SupplierLookupResponse[].class);
+
+            if (responses == null || responses.length == 0 || responses[0].getId() == null) {
+                throw new PurchaseOrderValidationException(
+                        "No supplier provides product " + productId);
+            }
+            return responses[0].getId();
+        } catch (RestClientResponseException exception) {
+            throw new DependentServiceUnavailableException("Supplier Service request failed", exception);
+        } catch (RestClientException exception) {
+            throw new DependentServiceUnavailableException("Supplier Service is unavailable", exception);
+        }
+    }
 }
