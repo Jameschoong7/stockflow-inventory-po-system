@@ -1,5 +1,8 @@
 # StockFlow Inventory and Purchase Order Management System
 
+## Project Video Presentation Link:
+https://uowmalaysia-my.sharepoint.com/:f:/g/personal/0207101_student_uow_edu_my/IgAjzdXaTlJvSaKOAkHLyT4LAXgpS7OoJYmWSaLRvUkoSx0?e=fNaiSE
+
 ## Project Scope
 
 StockFlow manages:
